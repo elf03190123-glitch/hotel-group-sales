@@ -345,7 +345,8 @@ function renderFilters(){
   $("#f-city").innerHTML=chip("city","all","전체",null,F.city==="all")+cities.map(function(c){return chip("city",c[0],c[0],c[1],F.city===c[0])}).join("");
   $("#f-tier").innerHTML=chip("tier","all","전체",null,F.tier==="all")+["고급","중급","실속"].map(function(t){return chip("tier",t,t,null,F.tier===t)}).join("");
 }
-function meta(h){return '<span>'+esc(h.brand)+' · '+esc(h.city)+', '+esc(h.co)+'</span><span class="pill '+TC[h.tier]+'">'+h.tier+'</span>'+(h.mice?'<span class="pill mice">연회장</span>':'')+(h.soon?'<span class="pill soon">개관 예정</span>':'')}
+function place(h){return esc(h.co)+(h.city!==h.co?' · '+esc(h.city):'')}
+function meta(h){return '<span>'+place(h)+' · '+esc(h.brand)+'</span><span class="pill '+TC[h.tier]+'">'+h.tier+'</span>'+(h.mice?'<span class="pill mice">연회장</span>':'')+(h.soon?'<span class="pill soon">개관 예정</span>':'')}
 function renderRows(){
   var l=fl(); $("#r-n").textContent=l.length;
   var parts=[];if(F.co!=="all")parts.push(F.co);if(F.city!=="all")parts.push(F.city);if(F.tier!=="all")parts.push(F.tier);if(F.mice)parts.push("연회장");if(F.q)parts.push('"'+F.q+'"');
@@ -357,7 +358,7 @@ function renderRows(){
 }
 var map=null, layer=null, MK={};
 function tierColor(t){return getComputedStyle(document.documentElement).getPropertyValue("--"+TC[t]).trim()||"#1D4E89"}
-function popHTML(h){var on=PICK.indexOf(h.id)>-1;return '<div class="pop"><b>'+esc(h.name)+'</b><span class="m">'+esc(h.brand)+' · '+esc(h.city)+', '+esc(h.co)+' · '+h.tier+(h.mice?' · 연회장':'')+'</span>'+(h.approx?'<br><span class="m">위치 대략(구역·도시 기준)</span>':'')+(h.soon?'<br><span class="m">개관 예정 — 담당자에게 확인</span>':'')+'<br><button type="button" data-pick="'+h.id+'" class="'+(on?"on":"")+'">'+(on?"✓ 견적에 담음":"견적에 담기")+'</button><a class="gm" href="'+gm(h)+'" target="_blank" rel="noopener">구글 지도에서 보기↗</a></div>'}
+function popHTML(h){var on=PICK.indexOf(h.id)>-1;return '<div class="pop"><b>'+esc(h.name)+'</b><span class="m">'+place(h)+' · '+esc(h.brand)+' · '+h.tier+(h.mice?' · 연회장':'')+'</span>'+(h.approx?'<br><span class="m">위치 대략(구역·도시 기준)</span>':'')+(h.soon?'<br><span class="m">개관 예정 — 담당자에게 확인</span>':'')+'<br><button type="button" data-pick="'+h.id+'" class="'+(on?"on":"")+'">'+(on?"✓ 견적에 담음":"견적에 담기")+'</button><a class="gm" href="'+gm(h)+'" target="_blank" rel="noopener">구글 지도에서 보기↗</a></div>'}
 function initMap(){
   if(!window.L){$("#map").innerHTML='<div class="empty">지도를 불러오지 못했습니다. 목록에서 호텔을 확인해 주세요.</div>';return}
   map=L.map("map",{scrollWheelZoom:false,worldCopyJump:true}).setView([8,110],4);
