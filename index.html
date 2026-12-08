@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AVIAREPS Korea 호텔 그룹 세일즈</title>
+<meta name="description" content="홍콩·베트남·인도네시아 Regal·Ascott 계열 호텔 그룹 블럭 견적 요청과 진행 상태 조회 (여행사 전용).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Layout: 브랜드 네이비 머리띠 → 상태 조회가 있는 히어로 → 호텔 찾기(필터 | 지도+목록) → 요청서 → FAQ */
+:root{
+  --band:#0E2A47; --band-fg:#E6EEF6; --band-muted:#9FB8D0;
+  --bg:#F6F8FB; --surface:#FFFFFF; --surface-2:#EEF2F7; --fg:#18222E; --muted:#5B6B7C; --line:#DCE3EB;
+  --accent:#D9532F; --accent-fg:#FFFFFF; --accent-soft:#FDEDE7;
+  --ok:#17804B; --ok-soft:#E4F4EB; --warn:#A86200; --warn-soft:#FFF1DA; --info:#1D4E89; --info-soft:#E6EEF8;
+  --t1:#1D4E89; --t2:#17804B; --t3:#C77700;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-head:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --band:#0A1726; --band-fg:#E6EEF6; --band-muted:#8FA8C0;
+  --bg:#0F161F; --surface:#16202B; --surface-2:#1E2A37; --fg:#E4EAF1; --muted:#9AA9B9; --line:#2A3846;
+  --accent:#F07A55; --accent-fg:#1A0E08; --accent-soft:#3A2119;
+  --ok:#5CC58E; --ok-soft:#173527; --warn:#F0B35A; --warn-soft:#3A2C14; --info:#8DB7EA; --info-soft:#1A2D45;
+  --t1:#8DB7EA; --t2:#5CC58E; --t3:#F0B35A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --band:#0A1726; --band-fg:#E6EEF6; --band-muted:#8FA8C0;
+  --bg:#0F161F; --surface:#16202B; --surface-2:#1E2A37; --fg:#E4EAF1; --muted:#9AA9B9; --line:#2A3846;
+  --accent:#F07A55; --accent-fg:#1A0E08; --accent-soft:#3A2119;
+  --ok:#5CC58E; --ok-soft:#173527; --warn:#F0B35A; --warn-soft:#3A2C14; --info:#8DB7EA; --info-soft:#1A2D45;
+  --t1:#8DB7EA; --t2:#5CC58E; --t3:#F0B35A; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--f-body);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px)}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)} .num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.test{background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:700;text-align:center;padding:6px 16px}
+
+.band{background:var(--band);color:var(--band-fg);position:sticky;top:0;z-index:1000}
+.band .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand img{height:26px;width:auto}
+.brand span{font-size:13px;font-weight:700;color:var(--band-muted);padding-left:12px;border-left:1px solid rgba(255,255,255,.25)}
+.band nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.band nav a{color:var(--band-muted);text-decoration:none;font-size:14px;font-weight:700;padding:7px 11px;border-radius:7px}
+.band nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.band .tel{font-size:14px;font-weight:700;user-select:all}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;font-weight:700;cursor:pointer;padding:10px 16px;font-size:14.5px;text-decoration:none;line-height:1.2}
+.btn-p{background:var(--accent);color:var(--accent-fg)}
+.btn-o{background:var(--surface);color:var(--fg);border:1.5px solid var(--line)}
+.btn-o:hover{border-color:var(--info);color:var(--info)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.btn-q{background:transparent;color:var(--info);padding:6px 8px}
+.btn-sm{padding:7px 11px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:wait}
+
+.hero{background:var(--band);color:var(--band-fg)}
+.hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;padding-block:34px 40px;align-items:start}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--band-muted);text-transform:uppercase}
+.hero h1{font-size:clamp(26px,3.6vw,38px);line-height:1.25;margin-top:10px;color:#fff}
+.hero h1 b{color:#FFB49C;font-weight:700}
+.hero .sub{margin-top:12px;color:var(--band-muted);max-width:52ch}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.counts span{font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 11px;border-radius:8px}
+.counts b{color:#fff;margin-left:4px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.lookup{background:var(--surface);color:var(--fg);border-radius:14px;padding:22px;min-width:0}
+.lookup h2{font-size:18px}
+.lookup .h{font-size:13.5px;color:var(--muted);margin-top:4px}
+.lookup form{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lookup input{flex:1;min-width:150px;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);text-transform:uppercase;background:var(--surface)}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps li{position:relative;padding-top:14px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.steps li::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;border-radius:3px;background:var(--surface-2)}
+.steps li.done::before{background:var(--info)}
+.steps li.now::before{background:var(--accent)}
+.steps li.now{color:var(--fg);font-weight:700}
+.st-msg{margin-top:12px;font-size:14px;background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.st-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+
+section.blk{padding-block:44px}
+.sec-h{margin-bottom:18px}
+.sec-h h2{font-size:clamp(21px,2.4vw,26px)}
+.sec-h p{color:var(--muted);font-size:14.5px;margin-top:4px;max-width:62ch}
+
+.finder{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.fpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:16px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.fl{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--fg);display:inline-flex;gap:5px;align-items:center}
+.chip small{font-size:11px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--band);border-color:var(--band);color:#fff}
+.chip[aria-pressed="true"] small{color:var(--band-muted)}
+.fpanel input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface)}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--accent)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.right{display:grid;gap:14px;min-width:0}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px;color:var(--muted)}
+#map{height:400px;background:var(--surface-2)}
+.leaflet-popup-content{font-family:var(--f-body);font-size:13px;line-height:1.5;margin:12px 14px}
+.pop b{display:block;font-size:14px;color:#18222E}
+.pop .m{color:#5B6B7C;font-size:12.5px}
+.pop button{margin-top:8px;border:0;background:#D9532F;color:#fff;border-radius:7px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:12.5px}
+.pop button.on{background:#17804B}
+.rlist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.rhead b{color:var(--fg);font-size:16px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.hname{font-weight:700;line-height:1.35}
+.hmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.hact{display:flex;gap:6px;align-items:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.t1{background:var(--info-soft);color:var(--t1)} .pill.t2{background:var(--ok-soft);color:var(--t2)} .pill.t3{background:var(--warn-soft);color:var(--t3)}
+.pill.mice{background:var(--accent-soft);color:var(--accent)}
+.pill.soon{border:1px dashed var(--muted);background:transparent}
+.add{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.add[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.loc{border:0;background:none;color:var(--info);font-size:13px;font-weight:700;cursor:pointer;padding:6px}
+.more{display:flex;justify-content:center;padding:12px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.tray{position:sticky;bottom:0;z-index:999;background:var(--surface);border-top:2px solid var(--accent);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tray .wrap{display:flex;align-items:center;gap:10px;padding-block:10px;flex-wrap:wrap}
+.tray .lbl{font-weight:700;font-size:14px}
+.tray .picked{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.tray .picked span{font-size:12.5px;background:var(--surface-2);border-radius:6px;padding:3px 8px;display:inline-flex;gap:6px;align-items:center}
+.tray .picked button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0;font-size:14px;line-height:1}
+
+.form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:26px;min-width:0}
+.fsec h3{font-size:16px}
+.fsec h3 small{font-family:var(--f-body);font-size:12.5px;color:var(--muted);font-weight:400;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f.w2{grid-column:span 2}.f.w4{grid-column:1/-1}
+.f label,.f .lb{font-size:13px;font-weight:700}
+.req{color:var(--accent);margin-left:2px}
+.f input,.f select,.f textarea{border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface);width:100%;min-width:0}
+.f textarea{min-height:72px;resize:vertical}
+.hint{font-size:12px;color:var(--muted)}
+.seg-card{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--bg)}
+.seg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.auto{font-size:13px;color:var(--info);font-weight:700}
+.nightly{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nightly label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:3px}
+.nightly input{width:76px;border:1.5px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--surface)}
+.agree{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted)}
+.agree input{width:17px;height:17px;margin-top:3px;accent-color:var(--band)}
+.err{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.done-box{text-align:center;padding:26px 10px;display:grid;gap:12px;justify-items:center}
+.done-box .code{font-family:var(--f-mono);font-size:28px;letter-spacing:.04em;background:var(--surface-2);padding:8px 18px;border-radius:10px;user-select:all}
+.done-box p{color:var(--muted);max-width:56ch}
+.done-box pre{max-width:100%;overflow:auto;text-align:left;font-size:12px;background:var(--surface-2);padding:10px;border-radius:8px;user-select:all}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.faq summary{padding:13px 16px;font-weight:700;cursor:pointer}
+.faq details p{padding:0 16px 14px;color:var(--muted)}
+footer{background:var(--band);color:var(--band-muted);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:26px}
+footer b{color:var(--band-fg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:14px;z-index:2000;max-width:calc(100% - 32px)}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}.finder{grid-template-columns:1fr}.fpanel{position:static;max-height:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:320px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.f.w2{grid-column:auto}.steps{grid-template-columns:repeat(2,1fr)}.brand span{display:none}.form{padding:16px}.band nav{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="test">시험 운영 중입니다. 이 기간에 보낸 요청도 담당자가 확인합니다.</div>
+<header class="band"><div class="wrap">
+  <a class="brand" href="#top"><img src="data:image/png;base64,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" alt="AVIAREPS" width="210" height="64"><span>아비아렙스 코리아 · 호텔 그룹 세일즈</span></a>
+  <nav aria-label="메뉴"><a href="#hotels">호텔 찾기</a><a href="#quote">견적 요청</a><a href="#status">진행 상태</a><a href="#faq">자주 묻는 질문</a></nav>
+  <span class="tel">02-777-8178</span>
+</div></header>
+
+<main id="top">
+<section class="hero" id="status"><div class="wrap">
+  <div>
+    <span class="eyebrow">Hotel Group Sales · Korea GSA</span>
+    <h1><span id="h-cos">홍콩·베트남·인도네시아</span> <b id="h-total"></b>개 호텔<br>그룹 블럭 견적을 한 번에 요청하세요</h1>
+    <p class="sub">10실 이상 단체·인센티브·MICE. 호텔을 고르거나 도시만 정해 주시면 담당자가 호텔과 조건을 맞춰 최종 견적을 이메일로 보내 드립니다.</p>
+    <div class="counts" id="h-counts"></div>
+    <div class="cta"><a class="btn btn-p" href="#quote">견적 요청하기</a><a class="btn btn-ghost" href="#hotels">호텔 찾아보기</a></div>
+  </div>
+  <div class="lookup">
+    <h2>요청 진행 상태</h2>
+    <p class="h">견적 요청 후 받은 요청번호를 넣으세요.</p>
+    <form id="lk-form"><label for="lk-code" class="sr">요청번호</label><input id="lk-code" placeholder="HG-26-0000" autocomplete="off" spellcheck="false"><button class="btn btn-p" type="submit">조회</button></form>
+    <div id="lk-out"><p class="st-msg" style="margin-top:14px">진행 단계: 접수 완료 → 호텔 확인 중 → 견적 발송 완료 → 확정(또는 마감)</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="hotels"><div class="wrap">
+  <div class="sec-h"><h2>호텔 찾기</h2><p>나라와 도시를 고르면 지도와 목록이 함께 바뀝니다. 마음에 드는 호텔을 [견적에 담기]로 모으면 요청서에 바로 들어갑니다.</p></div>
+  <div class="finder">
+    <div class="fpanel">
+      <div><div class="fl">나라</div><div class="chips" id="f-co"></div></div>
+      <div><div class="fl">도시</div><div class="chips" id="f-city"></div></div>
+      <div><div class="fl">등급</div><div class="chips" id="f-tier"></div></div>
+      <label class="tog"><input type="checkbox" id="f-mice">연회장·컨벤션 호텔만</label>
+      <div><label class="fl" for="f-q" style="display:block">호텔 이름</label><input type="search" id="f-q" placeholder="예: Seminyak, Regal"></div>
+    </div>
+    <div class="right">
+      <div class="mapbox">
+        <div class="mapbar"><span id="map-cap">호텔 위치</span><span class="legend"><span><i style="background:var(--t1)"></i>고급</span><span><i style="background:var(--t2)"></i>중급</span><span><i style="background:var(--t3)"></i>실속</span></span></div>
+        <div id="map" role="region" aria-label="호텔 위치 지도"></div>
+      </div>
+      <div class="rlist">
+        <div class="rhead"><span><b id="r-n">0</b>개 호텔 <span id="r-sum"></span></span><button class="btn btn-q btn-sm" id="r-reset" type="button" hidden>조건 지우기</button></div>
+        <div id="r-rows"></div>
+        <div class="more" id="r-more" hidden><button class="btn btn-o btn-sm" type="button" id="r-morebtn">더 보기</button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="blk" id="quote" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>그룹 블럭 견적 요청</h2><p>확정되지 않은 항목은 비워도 됩니다. 도시를 옮겨 다니는 일정은 구간을 추가하세요.</p></div>
+  <form class="form" id="q-form" novalidate>
+    <div class="fsec"><h3>여행사 정보</h3>
+      <div class="grid">
+        <div class="f"><label for="q-co">여행사명<span class="req">*</span></label><input id="q-co" required autocomplete="organization"></div>
+        <div class="f"><label for="q-name">담당자<span class="req">*</span></label><input id="q-name" required autocomplete="name"></div>
+        <div class="f"><label for="q-tel">휴대폰<span class="req">*</span></label><input id="q-tel" required inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+        <div class="f"><label for="q-mail">이메일<span class="req">*</span></label><input id="q-mail" type="email" required autocomplete="email"><span class="hint">최종 견적을 받을 주소</span></div>
+      </div>
+    </div>
+    <div class="fsec"><h3>일정 구간<small>구간마다 도시·날짜·객실</small></h3>
+      <div id="q-segs"></div>
+      <button class="btn btn-o btn-sm" type="button" id="q-addseg" style="margin-top:10px">+ 구간 추가</button>
+    </div>
+    <div class="fsec"><h3>조건</h3>
+      <div class="grid">
+        <div class="f"><label for="q-meal">식사</label><select id="q-meal"><option>조식 포함</option><option>룸 온리</option><option>하프보드</option></select></div>
+        <div class="f"><label for="q-type">여행 성격</label><select id="q-type"><option>그룹 패키지</option><option>인센티브</option><option>MICE</option><option>연수·출장</option></select></div>
+        <div class="f"><label for="q-mice">회의실·연회</label><select id="q-mice"><option>필요 없음</option><option>회의실</option><option>연회</option><option>회의실+연회</option></select></div>
+        <div class="f"><label for="q-sure">확정 가능성</label><select id="q-sure"><option>보통</option><option>높음</option><option>검토 단계</option></select></div>
+        <div class="f"><label for="q-due">견적이 필요한 날</label><input id="q-due" type="date"></div>
+        <div class="f"><label for="q-budget">목표 예산 <span class="hint">1실 1박</span></label><input id="q-budget" placeholder="예: USD 90 내외"></div>
+        <div class="f w2"><label for="q-memo">요청사항</label><textarea id="q-memo" placeholder="공항 픽업 필요, 일부 객실 인접 배정 등"></textarea></div>
+      </div>
+    </div>
+    <input type="text" id="q-hp" name="website" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
+    <label class="agree"><input type="checkbox" id="q-agree"><span>견적 회신을 위한 개인정보(여행사명·담당자·휴대폰·이메일) 수집·이용에 동의합니다. 회신 목적 외에는 쓰지 않고, 거래가 끝나면 내부 기준에 따라 파기합니다.<span class="req">*</span></span></label>
+    <div id="q-err" class="err" hidden></div>
+    <div><button class="btn btn-p" type="submit" id="q-send" style="width:100%;padding:14px">견적 요청 보내기</button></div>
+  </form>
+  <div class="form" id="q-done" hidden></div>
+</div></section>
+
+<section class="blk faq" id="faq" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>자주 묻는 질문</h2></div>
+  <details><summary>견적은 어떻게 받나요?</summary><p>호텔과 조건을 맞춘 뒤 담당자가 요청서에 적은 이메일로 최종 견적을 보내 드립니다. 그 전에는 요청번호로 진행 상태만 확인할 수 있습니다.</p></details>
+  <details><summary>진행 상태는 어떤 단계로 보이나요?</summary><p>접수 완료 → 호텔 확인 중 → 견적 발송 완료 → 확정(또는 마감) 네 단계입니다. 상태는 담당자가 업데이트할 때 바뀌므로 몇 시간 늦게 보일 수 있습니다.</p></details>
+  <details><summary>요금이 사이트에 없는 이유는?</summary><p>그룹 요금은 날짜·객실 수·객실 구성에 따라 달라져 조건을 받은 뒤 호텔과 맞춥니다. 세금·봉사료 포함 여부도 견적에 함께 적어 드립니다.</p></details>
+  <details><summary>최소 객실 수가 있나요?</summary><p>10실 이상이 기준입니다. 비수기나 일부 호텔은 그 미만도 협의합니다.</p></details>
+  <details><summary>지도 위치가 정확한가요?</summary><p>대부분 호텔 공식 정보의 좌표입니다. '위치 대략'으로 표시된 호텔은 구역이나 도시 기준이라 실제 위치와 차이가 있을 수 있습니다.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><b>AVIAREPS Korea · 아비아렙스 코리아</b><br>서울 중구 청계천로 100 시그니처타워 · 02-777-8178</div>
+  <div>여행사 대상 B2B 사이트 · Regal Hotels(홍콩) · Ascott(베트남·인도네시아) 한국 GSA<br>지도 © OpenStreetMap contributors</div>
+</div></footer>
+
+<div class="tray" id="tray" hidden><div class="wrap">
+  <span class="lbl">견적에 담은 호텔 <span id="tray-n" class="num">0</span></span>
+  <div class="picked" id="tray-list"></div>
+  <a class="btn btn-p btn-sm" href="#quote">요청서로</a>
+</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var RELAY_URL="";
+var HOT=[{"id":"regal-airport-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regal Airport Hotel","tier":"고급","mice":true,"soon":false,"lat":22.3169,"lng":113.937,"approx":true},{"id":"regal-hongkong-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regal Hongkong Hotel","tier":"고급","mice":true,"soon":false,"lat":22.2799,"lng":114.1846,"approx":true},{"id":"regal-kowloon-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regal Kowloon Hotel","tier":"고급","mice":true,"soon":false,"lat":22.296,"lng":114.173,"approx":true},{"id":"regal-oriental-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regal Oriental Hotel","tier":"고급","mice":true,"soon":false,"lat":22.3084,"lng":114.19,"approx":true},{"id":"regala-skycity-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regala Skycity Hotel","tier":"고급","mice":true,"soon":false,"lat":22.3039,"lng":113.9405,"approx":true},{"id":"regal-riverside-hotel","co":"홍콩","city":"홍콩","brand":"Regal","name":"Regal Riverside Hotel","tier":"고급","mice":true,"soon":false,"lat":22.38,"lng":114.193,"approx":true},{"id":"iclub-fortress-hill-hotel","co":"홍콩","city":"홍콩","brand":"iclub","name":"iclub Fortress Hill Hotel","tier":"실속","mice":false,"soon":false,"lat":22.285,"lng":114.179,"approx":true},{"id":"iclub-mong-kok-hotel","co":"홍콩","city":"홍콩","brand":"iclub","name":"iclub Mong Kok Hotel","tier":"실속","mice":false,"soon":false,"lat":22.3177,"lng":114.1703,"approx":true},{"id":"iclub-sheung-wan-hotel","co":"홍콩","city":"홍콩","brand":"iclub","name":"iclub Sheung Wan Hotel","tier":"실속","mice":false,"soon":false,"lat":22.2851,"lng":114.1517,"approx":true},{"id":"iclub-amtd-sheung-wan-hotel","co":"홍콩","city":"홍콩","brand":"iclub","name":"iclub AMTD Sheung Wan Hotel","tier":"실속","mice":false,"soon":false,"lat":22.2856,"lng":114.152,"approx":true},{"id":"iclub-wan-chai-hotel","co":"홍콩","city":"홍콩","brand":"iclub","name":"iclub Wan Chai Hotel","tier":"실속","mice":false,"soon":false,"lat":22.2774,"lng":114.1691,"approx":true},{"id":"ascott-tay-ho-hanoi","co":"베트남","city":"하노이","brand":"Ascott","name":"Ascott Tay Ho Hanoi","tier":"고급","mice":true,"soon":false,"lat":21.0645,"lng":105.822,"approx":false},{"id":"ascott-west-hanoi","co":"베트남","city":"하노이","brand":"Ascott","name":"Ascott West Hanoi","tier":"고급","mice":false,"soon":true,"lat":21.01,"lng":105.77,"approx":true},{"id":"somerset-grand-hanoi","co":"베트남","city":"하노이","brand":"Somerset","name":"Somerset Grand Hanoi","tier":"중급","mice":false,"soon":false,"lat":21.0258,"lng":105.8463,"approx":false},{"id":"somerset-hoa-binh-hanoi","co":"베트남","city":"하노이","brand":"Somerset","name":"Somerset Hoa Binh Hanoi","tier":"중급","mice":false,"soon":false,"lat":21.0466,"lng":105.7955,"approx":false},{"id":"somerset-west-point-hanoi","co":"베트남","city":"하노이","brand":"Somerset","name":"Somerset West Point Hanoi","tier":"중급","mice":false,"soon":false,"lat":21.0665,"lng":105.8263,"approx":false},{"id":"diamond-crown-westlake-by-the-crest-collection","co":"베트남","city":"하노이","brand":"The Crest Collection","name":"Diamond Crown Westlake by The Crest Collection","tier":"고급","mice":false,"soon":true,"lat":21.06,"lng":105.82,"approx":true},{"id":"oakwood-residence-hanoi","co":"베트남","city":"하노이","brand":"Oakwood","name":"Oakwood Residence Hanoi","tier":"중급","mice":false,"soon":false,"lat":21.0619,"lng":105.8241,"approx":false},{"id":"citadines-marina-halong","co":"베트남","city":"하롱","brand":"Citadines","name":"Citadines Marina Halong","tier":"중급","mice":false,"soon":false,"lat":20.9539,"lng":107.0131,"approx":false},{"id":"oakwood-ha-long","co":"베트남","city":"하롱","brand":"Oakwood","name":"Oakwood Ha Long","tier":"중급","mice":false,"soon":false,"lat":20.9443,"lng":107.0323,"approx":false},{"id":"citadines-riverside-hai-phong","co":"베트남","city":"하이퐁","brand":"Citadines","name":"Citadines Riverside Hai Phong","tier":"중급","mice":false,"soon":true,"lat":20.86,"lng":106.68,"approx":true},{"id":"somerset-central-td-hai-phong-city","co":"베트남","city":"하이퐁","brand":"Somerset","name":"Somerset Central TD Hai Phong City","tier":"중급","mice":false,"soon":false,"lat":20.854,"lng":106.7029,"approx":false},{"id":"somerset-chancellor-court-ho-chi-minh-city","co":"베트남","city":"호치민","brand":"Somerset","name":"Somerset Chancellor Court Ho Chi Minh City","tier":"중급","mice":false,"soon":false,"lat":10.7839,"lng":106.6996,"approx":false},{"id":"somerset-ho-chi-minh-city","co":"베트남","city":"호치민","brand":"Somerset","name":"Somerset Ho Chi Minh City","tier":"중급","mice":false,"soon":false,"lat":10.7896,"lng":106.7029,"approx":false},{"id":"somerset-vista-ho-chi-minh-city","co":"베트남","city":"호치민","brand":"Somerset","name":"Somerset Vista Ho Chi Minh City","tier":"중급","mice":false,"soon":false,"lat":10.8059,"lng":106.7518,"approx":false},{"id":"oakwood-hotel-apartments-saigon","co":"베트남","city":"호치민","brand":"Oakwood","name":"Oakwood Hotel & Apartments Saigon","tier":"중급","mice":false,"soon":false,"lat":10.8013,"lng":106.7222,"approx":false},{"id":"oakwood-residence-saigon","co":"베트남","city":"호치민","brand":"Oakwood","name":"Oakwood Residence Saigon","tier":"중급","mice":false,"soon":false,"lat":10.7303,"lng":106.7046,"approx":false},{"id":"richlane-residences","co":"베트남","city":"호치민","brand":"단독 레지던스","name":"RichLane Residences","tier":"중급","mice":false,"soon":false,"lat":10.7292,"lng":106.7044,"approx":false},{"id":"citadines-bayfront-nha-trang","co":"베트남","city":"나트랑","brand":"Citadines","name":"Citadines Bayfront Nha Trang","tier":"중급","mice":false,"soon":false,"lat":12.2362,"lng":109.1968,"approx":false},{"id":"lyf-nha-trang","co":"베트남","city":"나트랑","brand":"lyf","name":"lyf Nha Trang","tier":"실속","mice":false,"soon":true,"lat":12.24,"lng":109.194,"approx":true},{"id":"citadines-central-binh-duong","co":"베트남","city":"빈즈엉","brand":"Citadines","name":"Citadines Central Binh Duong","tier":"중급","mice":false,"soon":false,"lat":10.9483,"lng":106.7066,"approx":false},{"id":"lasong-hotel-villas-sam-son-by-the-unlimited-collection","co":"베트남","city":"삼선","brand":"The Unlimited Collection","name":"Lasong Hotel & Villas Sam Son by The Unlimited Collection","tier":"고급","mice":false,"soon":false,"lat":19.7077,"lng":105.8562,"approx":false},{"id":"citadines-berawa-beach-bali-resort","co":"인도네시아","city":"발리","brand":"Citadines","name":"Citadines Berawa Beach Bali Resort","tier":"중급","mice":false,"soon":false,"lat":-8.6615,"lng":115.1366,"approx":false},{"id":"fox-hotel-jimbaran-beach-bali","co":"인도네시아","city":"발리","brand":"FOX","name":"FOX Hotel Jimbaran Beach Bali","tier":"실속","mice":false,"soon":false,"lat":-8.7727,"lng":115.1709,"approx":false},{"id":"harris-hotel-conventions-denpasar-bali","co":"인도네시아","city":"발리","brand":"HARRIS","name":"HARRIS Hotel & Conventions Denpasar Bali","tier":"중급","mice":true,"soon":false,"lat":-8.6448,"lng":115.209,"approx":false},{"id":"harris-hotel-residence-riverview-kuta-bali","co":"인도네시아","city":"발리","brand":"HARRIS","name":"HARRIS Hotel & Residence Riverview Kuta Bali","tier":"중급","mice":false,"soon":false,"lat":-8.7176,"lng":115.1804,"approx":false},{"id":"harris-hotel-residence-sunset-road-bali","co":"인도네시아","city":"발리","brand":"HARRIS","name":"HARRIS Hotel & Residence Sunset Road Bali","tier":"중급","mice":false,"soon":false,"lat":-8.7076,"lng":115.1871,"approx":false},{"id":"harris-hotel-kuta-tuban-bali","co":"인도네시아","city":"발리","brand":"HARRIS","name":"HARRIS Hotel Kuta Tuban Bali","tier":"중급","mice":false,"soon":false,"lat":-8.7401,"lng":115.1666,"approx":false},{"id":"harris-hotel-seminyak-bali","co":"인도네시아","city":"발리","brand":"HARRIS","name":"HARRIS Hotel Seminyak Bali","tier":"중급","mice":false,"soon":false,"lat":-8.6897,"lng":115.1635,"approx":false},{"id":"maison-aurelia-sanur-bali-by-pr-f-rence","co":"인도네시아","city":"발리","brand":"Préférence","name":"Maison Aurelia Sanur, Bali - by Préférence","tier":"고급","mice":false,"soon":false,"lat":-8.6956,"lng":115.2634,"approx":false},{"id":"oakwood-echo-beach-bali","co":"인도네시아","city":"발리","brand":"Oakwood","name":"Oakwood Echo Beach Bali","tier":"중급","mice":false,"soon":true,"lat":-8.655,"lng":115.125,"approx":true},{"id":"oakwood-hotel-apartments-benoa-bali","co":"인도네시아","city":"발리","brand":"Oakwood","name":"Oakwood Hotel & Apartments Benoa Bali","tier":"중급","mice":false,"soon":false,"lat":-8.7587,"lng":115.2144,"approx":false},{"id":"oakwood-sanur-bali","co":"인도네시아","city":"발리","brand":"Oakwood","name":"Oakwood Sanur Bali","tier":"중급","mice":false,"soon":true,"lat":-8.69,"lng":115.26,"approx":true},{"id":"pop-hotel-kuta-beach-bali","co":"인도네시아","city":"발리","brand":"POP!","name":"POP! Hotel Kuta Beach Bali","tier":"실속","mice":false,"soon":false,"lat":-8.712,"lng":115.1697,"approx":false},{"id":"yello-hotel-kuta-beachwalk-bali","co":"인도네시아","city":"발리","brand":"YELLO","name":"YELLO Hotel Kuta Beachwalk Bali","tier":"실속","mice":false,"soon":false,"lat":-8.7151,"lng":115.1693,"approx":false},{"id":"lyf-canggu-bali","co":"인도네시아","city":"발리","brand":"lyf","name":"lyf Canggu Bali","tier":"실속","mice":false,"soon":true,"lat":-8.648,"lng":115.138,"approx":true},{"id":"somerset-batam-center","co":"인도네시아","city":"바탐","brand":"Somerset","name":"Somerset Batam Center","tier":"중급","mice":false,"soon":true,"lat":1.13,"lng":104.053,"approx":true},{"id":"amatonn-hotel-residence-by-the-unlimited-collection","co":"인도네시아","city":"바탐","brand":"The Unlimited Collection","name":"Amatonn Hotel & Residence by The Unlimited Collection","tier":"고급","mice":false,"soon":true,"lat":1.13,"lng":104.04,"approx":true},{"id":"costaluna-villas-suites-nongsa-batam-by-the-unlimited-collection","co":"인도네시아","city":"바탐","brand":"The Unlimited Collection","name":"Costaluna Villas & Suites Nongsa Batam by The Unlimited Collection","tier":"고급","mice":false,"soon":false,"lat":1.1865,"lng":104.0964,"approx":false},{"id":"fox-hotel-nagoya-batam","co":"인도네시아","city":"바탐","brand":"FOX","name":"Fox Hotel Nagoya Batam","tier":"실속","mice":false,"soon":false,"lat":1.1422,"lng":104.0105,"approx":false},{"id":"harris-hotel-batam-center-batam","co":"인도네시아","city":"바탐","brand":"HARRIS","name":"HARRIS Hotel Batam Center Batam","tier":"중급","mice":false,"soon":false,"lat":1.1305,"lng":104.0539,"approx":false},{"id":"harris-resort-barelang-batam","co":"인도네시아","city":"바탐","brand":"HARRIS","name":"HARRIS Resort Barelang Batam","tier":"중급","mice":false,"soon":false,"lat":0.9818,"lng":104.0346,"approx":false},{"id":"harris-resort-batam-waterfront","co":"인도네시아","city":"바탐","brand":"HARRIS","name":"HARRIS Resort Batam Waterfront","tier":"중급","mice":false,"soon":false,"lat":1.0827,"lng":103.9373,"approx":false},{"id":"harris-hotel-suites-nagoya-batam","co":"인도네시아","city":"바탐","brand":"HARRIS","name":"Harris Hotel & Suites Nagoya Batam","tier":"중급","mice":false,"soon":false,"lat":1.1442,"lng":104.0115,"approx":false},{"id":"oakwood-hotel-apartments-grand-batam","co":"인도네시아","city":"바탐","brand":"Oakwood","name":"Oakwood Hotel & Apartments Grand Batam","tier":"중급","mice":false,"soon":false,"lat":1.1353,"lng":104.0069,"approx":false},{"id":"yello-hotel-harbour-bay-batam","co":"인도네시아","city":"바탐","brand":"YELLO","name":"YELLO Hotel Harbour Bay Batam","tier":"실속","mice":false,"soon":false,"lat":1.1526,"lng":103.9993,"approx":false},{"id":"ascott-jakarta","co":"인도네시아","city":"자카르타","brand":"Ascott","name":"Ascott Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.1948,"lng":106.8186,"approx":false},{"id":"ascott-kuningan-jakarta","co":"인도네시아","city":"자카르타","brand":"Ascott","name":"Ascott Kuningan Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.2251,"lng":106.8238,"approx":false},{"id":"ascott-menteng-jakarta","co":"인도네시아","city":"자카르타","brand":"Ascott","name":"Ascott Menteng Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.1837,"lng":106.8283,"approx":false},{"id":"ascott-sudirman-jakarta","co":"인도네시아","city":"자카르타","brand":"Ascott","name":"Ascott Sudirman Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.2225,"lng":106.82,"approx":false},{"id":"citadines-antasari-jakarta","co":"인도네시아","city":"자카르타","brand":"Citadines","name":"Citadines Antasari Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.29,"lng":106.8067,"approx":false},{"id":"citadines-connect-airport-jakarta","co":"인도네시아","city":"자카르타","brand":"Citadines","name":"Citadines Connect Airport Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.1173,"lng":106.6894,"approx":false},{"id":"citadines-gatot-subroto-jakarta","co":"인도네시아","city":"자카르타","brand":"Citadines","name":"Citadines Gatot Subroto Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2399,"lng":106.8377,"approx":false},{"id":"citadines-sudirman-jakarta","co":"인도네시아","city":"자카르타","brand":"Citadines","name":"Citadines Sudirman Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2208,"lng":106.8166,"approx":false},{"id":"somerset-berlian-jakarta","co":"인도네시아","city":"자카르타","brand":"Somerset","name":"Somerset Berlian Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2234,"lng":106.7816,"approx":false},{"id":"somerset-grand-citra-jakarta","co":"인도네시아","city":"자카르타","brand":"Somerset","name":"Somerset Grand Citra Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2243,"lng":106.8245,"approx":false},{"id":"somerset-kencana-jakarta","co":"인도네시아","city":"자카르타","brand":"Somerset","name":"Somerset Kencana Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2589,"lng":106.7813,"approx":false},{"id":"somerset-sudirman-jakarta","co":"인도네시아","city":"자카르타","brand":"Somerset","name":"Somerset Sudirman Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2109,"lng":106.8128,"approx":false},{"id":"fox-lite-hotel-grogol-jakarta","co":"인도네시아","city":"자카르타","brand":"FOX Lite","name":"FOX Lite Hotel Grogol Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.166,"lng":106.786,"approx":false},{"id":"harris-hotel-conventions-kelapa-gading-jakarta","co":"인도네시아","city":"자카르타","brand":"HARRIS","name":"HARRIS Hotel & Conventions Kelapa Gading Jakarta","tier":"중급","mice":true,"soon":false,"lat":-6.1572,"lng":106.9103,"approx":false},{"id":"harris-suites-fx-sudirman-jakarta","co":"인도네시아","city":"자카르타","brand":"HARRIS","name":"HARRIS Suites FX Sudirman Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2246,"lng":106.804,"approx":false},{"id":"harris-suites-puri-mansion-jakarta","co":"인도네시아","city":"자카르타","brand":"HARRIS","name":"HARRIS Suites Puri Mansion Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.1799,"lng":106.7243,"approx":false},{"id":"kimaya-slipi-jakarta-by-harris","co":"인도네시아","city":"자카르타","brand":"Kimaya by Harris","name":"Kimaya Slipi Jakarta by Harris","tier":"중급","mice":false,"soon":false,"lat":-6.1984,"lng":106.7989,"approx":false},{"id":"oakwood-hotel-apartments-taman-mini-jakarta","co":"인도네시아","city":"자카르타","brand":"Oakwood","name":"Oakwood Hotel & Apartments Taman Mini Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.3029,"lng":106.8863,"approx":false},{"id":"oakwood-pik-jakarta","co":"인도네시아","city":"자카르타","brand":"Oakwood","name":"Oakwood PIK Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.102,"lng":106.739,"approx":false},{"id":"oakwood-premier-cozmo-jakarta","co":"인도네시아","city":"자카르타","brand":"Oakwood Premier","name":"Oakwood Premier Cozmo Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.2277,"lng":106.8251,"approx":false},{"id":"oakwood-slipi-jakarta","co":"인도네시아","city":"자카르타","brand":"Oakwood","name":"Oakwood Slipi Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.1898,"lng":106.7965,"approx":false},{"id":"oakwood-suites-kuningan-jakarta","co":"인도네시아","city":"자카르타","brand":"Oakwood","name":"Oakwood Suites Kuningan Jakarta","tier":"중급","mice":false,"soon":false,"lat":-6.2074,"lng":106.8274,"approx":false},{"id":"pop-hotel-kelapa-gading-jakarta","co":"인도네시아","city":"자카르타","brand":"POP!","name":"POP! Hotel Kelapa Gading Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.1558,"lng":106.9091,"approx":false},{"id":"pop-hotel-kemang-jakarta","co":"인도네시아","city":"자카르타","brand":"POP!","name":"POP! Hotel Kemang Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.255,"lng":106.8088,"approx":false},{"id":"pop-hotel-pasar-baru-jakarta","co":"인도네시아","city":"자카르타","brand":"POP!","name":"POP! Hotel Pasar Baru Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.1603,"lng":106.8339,"approx":false},{"id":"pop-hotel-tebet-jakarta","co":"인도네시아","city":"자카르타","brand":"POP!","name":"POP! Hotel Tebet Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.233,"lng":106.8449,"approx":false},{"id":"vertu-harmoni-jakarta","co":"인도네시아","city":"자카르타","brand":"Vertu","name":"Vertu Harmoni Jakarta","tier":"고급","mice":false,"soon":false,"lat":-6.1642,"lng":106.8206,"approx":false},{"id":"yello-hotel-harmoni-jakarta","co":"인도네시아","city":"자카르타","brand":"YELLO","name":"YELLO Hotel Harmoni Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.1643,"lng":106.8206,"approx":false},{"id":"yello-hotel-manggarai-jakarta","co":"인도네시아","city":"자카르타","brand":"YELLO","name":"YELLO Hotel Manggarai Jakarta","tier":"실속","mice":false,"soon":false,"lat":-6.2107,"lng":106.8432,"approx":false},{"id":"citadines-mitra-bandung","co":"인도네시아","city":"반둥","brand":"Citadines","name":"Citadines Mitra Bandung","tier":"중급","mice":false,"soon":true,"lat":-6.914,"lng":107.609,"approx":true},{"id":"fox-lite-hotel-majalaya-bandung","co":"인도네시아","city":"반둥","brand":"FOX Lite","name":"Fox Lite Hotel Majalaya Bandung","tier":"실속","mice":false,"soon":false,"lat":-7.027,"lng":107.7518,"approx":false},{"id":"harris-hotel-conventions-ciumbuleuit-bandung","co":"인도네시아","city":"반둥","brand":"HARRIS","name":"HARRIS Hotel & Conventions Ciumbuleuit Bandung","tier":"중급","mice":true,"soon":false,"lat":-6.8809,"lng":107.6046,"approx":false},{"id":"harris-hotel-conventions-festival-citylink-bandung","co":"인도네시아","city":"반둥","brand":"HARRIS","name":"HARRIS Hotel & Conventions Festival Citylink Bandung","tier":"중급","mice":true,"soon":false,"lat":-6.9299,"lng":107.5867,"approx":false},{"id":"kimaya-braga-bandung-by-harris","co":"인도네시아","city":"반둥","brand":"Kimaya by Harris","name":"Kimaya Braga Bandung by Harris","tier":"중급","mice":false,"soon":false,"lat":-6.9202,"lng":107.6104,"approx":false},{"id":"oakwood-merdeka-bandung","co":"인도네시아","city":"반둥","brand":"Oakwood","name":"Oakwood Merdeka Bandung","tier":"중급","mice":false,"soon":false,"lat":-6.9144,"lng":107.6129,"approx":false},{"id":"pop-hotel-festival-citylink-bandung","co":"인도네시아","city":"반둥","brand":"POP!","name":"POP! Hotel Festival Citylink Bandung","tier":"실속","mice":false,"soon":false,"lat":-6.9293,"lng":107.5859,"approx":false},{"id":"yello-hotel-paskal-bandung","co":"인도네시아","city":"반둥","brand":"YELLO","name":"YELLO Hotel Paskal Bandung","tier":"실속","mice":false,"soon":false,"lat":-6.9153,"lng":107.5949,"approx":false},{"id":"harris-hotel-conventions-solo","co":"인도네시아","city":"솔로","brand":"HARRIS","name":"HARRIS Hotel & Conventions Solo","tier":"중급","mice":true,"soon":false,"lat":-7.5629,"lng":110.7988,"approx":false},{"id":"pop-hotel-solo","co":"인도네시아","city":"솔로","brand":"POP!","name":"POP! Hotel Solo","tier":"실속","mice":false,"soon":false,"lat":-7.5629,"lng":110.7988,"approx":false},{"id":"harris-hotel-pontianak","co":"인도네시아","city":"폰티아낙","brand":"HARRIS","name":"HARRIS Hotel Pontianak","tier":"중급","mice":false,"soon":false,"lat":-0.0379,"lng":109.3437,"approx":false},{"id":"harris-hotel-conventions-bekasi","co":"인도네시아","city":"브카시","brand":"HARRIS","name":"HARRIS Hotel & Conventions Bekasi","tier":"중급","mice":true,"soon":false,"lat":-6.225,"lng":107.0015,"approx":false},{"id":"pop-hotel-tanjung-karang-lampung","co":"인도네시아","city":"람풍","brand":"POP!","name":"POP! Hotel Tanjung Karang Lampung","tier":"실속","mice":false,"soon":false,"lat":-5.4244,"lng":105.251,"approx":false},{"id":"ascott-waterplace-surabaya","co":"인도네시아","city":"수라바야","brand":"Ascott","name":"Ascott Waterplace Surabaya","tier":"고급","mice":false,"soon":false,"lat":-7.2918,"lng":112.6725,"approx":false},{"id":"harris-hotel-conventions-bundaran-satelit-surabaya","co":"인도네시아","city":"수라바야","brand":"HARRIS","name":"HARRIS Hotel & Conventions Bundaran Satelit Surabaya","tier":"중급","mice":true,"soon":false,"lat":-7.2864,"lng":112.7025,"approx":false},{"id":"harris-hotel-conventions-gubeng-surabaya","co":"인도네시아","city":"수라바야","brand":"HARRIS","name":"HARRIS Hotel & Conventions Gubeng Surabaya","tier":"중급","mice":true,"soon":false,"lat":-7.2724,"lng":112.7496,"approx":false},{"id":"oakwood-hotel-residence-surabaya","co":"인도네시아","city":"수라바야","brand":"Oakwood","name":"Oakwood Hotel & Residence Surabaya","tier":"중급","mice":false,"soon":false,"lat":-7.2803,"lng":112.7811,"approx":false},{"id":"pop-hotel-diponegoro-surabaya","co":"인도네시아","city":"수라바야","brand":"POP!","name":"POP! Hotel Diponegoro Surabaya","tier":"실속","mice":false,"soon":false,"lat":-7.2932,"lng":112.7373,"approx":false},{"id":"yello-hotel-jemursari-surabaya","co":"인도네시아","city":"수라바야","brand":"YELLO","name":"YELLO Hotel Jemursari Surabaya","tier":"실속","mice":false,"soon":false,"lat":-7.3156,"lng":112.7541,"approx":false},{"id":"yello-hotel-jambi","co":"인도네시아","city":"잠비","brand":"YELLO","name":"YELLO Hotel Jambi","tier":"실속","mice":false,"soon":false,"lat":-1.6128,"lng":103.6276,"approx":false},{"id":"harris-hotel-convention-serpong","co":"인도네시아","city":"탕에랑","brand":"HARRIS","name":"Harris Hotel & Convention Serpong","tier":"중급","mice":true,"soon":false,"lat":-6.2425,"lng":106.6254,"approx":false},{"id":"fox-hotel-gorontalo","co":"인도네시아","city":"고론탈로","brand":"FOX","name":"FOX Hotel Gorontalo","tier":"실속","mice":false,"soon":false,"lat":0.5384,"lng":123.0627,"approx":false},{"id":"fox-hotel-jayapura","co":"인도네시아","city":"자야푸라","brand":"FOX","name":"FOX Hotel Jayapura","tier":"실속","mice":false,"soon":false,"lat":-2.5447,"lng":140.7014,"approx":false},{"id":"harris-hotel-conventions-malang","co":"인도네시아","city":"말랑","brand":"HARRIS","name":"HARRIS Hotel & Conventions Malang","tier":"중급","mice":true,"soon":false,"lat":-7.9259,"lng":112.6451,"approx":false},{"id":"somerset-queen-city-semarang","co":"인도네시아","city":"스마랑","brand":"Somerset","name":"Somerset Queen City Semarang","tier":"중급","mice":false,"soon":false,"lat":-6.9713,"lng":110.4198,"approx":false},{"id":"pop-hotel-pemuda-semarang","co":"인도네시아","city":"스마랑","brand":"POP!","name":"POP! Hotel Pemuda Semarang","tier":"실속","mice":false,"soon":false,"lat":-6.9841,"lng":110.412,"approx":false},{"id":"kimaya-sudirman-yogyakarta-by-harris","co":"인도네시아","city":"족자카르타","brand":"Kimaya by Harris","name":"Kimaya Sudirman Yogyakarta by Harris","tier":"중급","mice":false,"soon":false,"lat":-7.7827,"lng":110.3778,"approx":false},{"id":"oakwood-yogyakarta","co":"인도네시아","city":"족자카르타","brand":"Oakwood","name":"Oakwood Yogyakarta","tier":"중급","mice":false,"soon":false,"lat":-7.7791,"lng":110.3677,"approx":false},{"id":"pop-hotel-malioboro-yogyakarta","co":"인도네시아","city":"족자카르타","brand":"POP!","name":"POP! Hotel Malioboro Yogyakarta","tier":"실속","mice":false,"soon":false,"lat":-7.7931,"lng":110.3614,"approx":false},{"id":"pop-hotel-sangaji-yogyakarta","co":"인도네시아","city":"족자카르타","brand":"POP!","name":"POP! Hotel Sangaji Yogyakarta","tier":"실속","mice":false,"soon":false,"lat":-7.7814,"lng":110.3675,"approx":false},{"id":"pop-hotel-timoho-yogyakarta","co":"인도네시아","city":"족자카르타","brand":"POP!","name":"POP! Hotel Timoho Yogyakarta","tier":"실속","mice":false,"soon":false,"lat":-7.7991,"lng":110.392,"approx":false},{"id":"pop-hotel-banjarmasin","co":"인도네시아","city":"반자르마신","brand":"POP!","name":"POP! Hotel Banjarmasin","tier":"실속","mice":false,"soon":false,"lat":-3.3245,"lng":114.5867,"approx":false},{"id":"fox-harris-hotel-conventions-banjarnegara","co":"인도네시아","city":"반자르네가라","brand":"FOX","name":"FOX Harris Hotel & Conventions Banjarnegara","tier":"실속","mice":true,"soon":false,"lat":-7.3912,"lng":109.7338,"approx":false},{"id":"fox-hotel-pekanbaru","co":"인도네시아","city":"페칸바루","brand":"FOX","name":"FOX Hotel Pekanbaru","tier":"실속","mice":false,"soon":false,"lat":0.5344,"lng":101.4294,"approx":false},{"id":"harris-hotel-convention-cibinong-city-mall-bogor","co":"인도네시아","city":"보고르","brand":"HARRIS","name":"HARRIS Hotel & Convention Cibinong City Mall Bogor","tier":"중급","mice":true,"soon":false,"lat":-6.4839,"lng":106.8409,"approx":false},{"id":"harris-hotel-sentul-city-bogor","co":"인도네시아","city":"보고르","brand":"HARRIS","name":"HARRIS Hotel Sentul City Bogor","tier":"중급","mice":false,"soon":false,"lat":-6.5594,"lng":106.8508,"approx":false},{"id":"pesona-alam-resort-spa","co":"인도네시아","city":"보고르","brand":"단독 리조트","name":"Pesona Alam Resort & Spa","tier":"고급","mice":false,"soon":false,"lat":-6.705,"lng":106.9516,"approx":false},{"id":"the-botanica-sanctuary-bogor","co":"인도네시아","city":"보고르","brand":"단독 리조트","name":"The Botanica Sanctuary Bogor","tier":"고급","mice":false,"soon":false,"lat":-6.7051,"lng":106.9517,"approx":false},{"id":"yello-hotel-suryakencana-bogor","co":"인도네시아","city":"보고르","brand":"YELLO","name":"YELLO Hotel Suryakencana Bogor","tier":"실속","mice":false,"soon":true,"lat":-6.605,"lng":106.799,"approx":true},{"id":"fox-lite-hotel-samarinda","co":"인도네시아","city":"사마린다","brand":"FOX Lite","name":"FOX Lite Hotel Samarinda","tier":"실속","mice":false,"soon":false,"lat":-0.4781,"lng":117.1526,"approx":false},{"id":"harris-hotel-samarinda","co":"인도네시아","city":"사마린다","brand":"HARRIS","name":"HARRIS Hotel Samarinda","tier":"중급","mice":false,"soon":false,"lat":-0.5203,"lng":117.117,"approx":false},{"id":"yello-hotel-samarinda","co":"인도네시아","city":"사마린다","brand":"YELLO","name":"YELLO Hotel Samarinda","tier":"실속","mice":false,"soon":false,"lat":-0.5003,"lng":117.1469,"approx":false}];
+var COS=["홍콩","베트남","인도네시아"], TC={"고급":"t1","중급":"t2","실속":"t3"};
+var AG=["접수 완료","호텔 확인 중","견적 발송 완료","확정"];
+var AGMSG=["요청을 받았습니다. 담당자가 호텔과 조건 확인을 시작합니다.","호텔과 요금·객실을 확인하고 있습니다.","최종 견적을 이메일로 보냈습니다. 담당자 메일을 확인해 주세요.","진행이 확정되었습니다. 이후 일정은 담당자가 메일로 안내합니다.","이번 요청은 마감되었습니다. 다른 일정으로 다시 요청하실 수 있습니다."];
+var $=function(s,c){return (c||document).querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o}
+function toast(t){var el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){el.hidden=true},2800)}
+function byId(id){for(var i=0;i<HOT.length;i++)if(HOT[i].id===id)return HOT[i]}
+
+/* ---------- 진행 상태 ---------- */
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function lookup(code){
+  code=String(code||"").trim().toUpperCase().replace(/\s/g,""); var out=$("#lk-out");
+  if(!/^HG-\d{2}-[A-Z0-9]{4}$/.test(code)){out.innerHTML='<p class="st-msg">요청번호는 HG-26-0000 형식입니다. 요청서를 보낸 뒤 화면에 나온 번호를 확인해 주세요.</p>';return}
+  out.innerHTML='<p class="st-msg">확인하는 중…</p>';
+  try{
+    var r=await fetch("status.json?t="+Date.now(),{cache:"no-store"}); var j=await r.json(); var h=await sha(code); var s=(j.s||{})[h];
+    if(!s){out.innerHTML='<p class="st-msg">아직 표시할 상태가 없습니다. 방금 보낸 요청은 담당자가 접수 처리한 뒤 보입니다. 번호가 맞는지도 확인해 주세요: <span class="mono">'+esc(code)+'</span></p>';return}
+    var k=s[0], step=Math.min(k,3);
+    out.innerHTML='<ol class="steps">'+AG.map(function(t,i){var lab=(i===3&&k===4)?"마감":t;return '<li class="'+(i<step?"done":i===step?"now":"")+'">'+(i+1)+'. '+lab+'</li>'}).join("")+'</ol>'+
+      '<p class="st-msg"><b>'+(k===4?"마감":AG[step])+'</b> · '+AGMSG[k]+'</p><div class="st-meta"><span>요청번호 <span class="mono">'+esc(code)+'</span></span><span>최근 변경 '+esc(s[1]||"")+'</span></div>';
+  }catch(e){out.innerHTML='<p class="st-msg">상태를 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.</p>'}
+}
+$("#lk-form").addEventListener("submit",function(e){e.preventDefault();lookup($("#lk-code").value)});
+
+/* ---------- 호텔 찾기 + 지도 ---------- */
+var F={co:"all",city:"all",tier:"all",mice:false,q:""}, SHOWN=12, PICK=[];
+function fl(){var q=F.q.toLowerCase();return HOT.filter(function(h){return (F.co==="all"||h.co===F.co)&&(F.city==="all"||h.city===F.city)&&(F.tier==="all"||h.tier===F.tier)&&(!F.mice||h.mice)&&(!q||h.name.toLowerCase().indexOf(q)>-1)})}
+function chip(k,v,label,n,on){return '<button type="button" class="chip" data-k="'+k+'" data-val="'+esc(v)+'" aria-pressed="'+on+'">'+esc(label)+(n!=null?'<small>'+n+'</small>':'')+'</button>'}
+function renderCounts(){
+  var cos=COS.filter(function(c){return HOT.some(function(h){return h.co===c})});
+  $("#h-cos").textContent=cos.join("·"); $("#h-total").textContent=HOT.length;
+  $("#h-counts").innerHTML=cos.map(function(c){return '<span>'+c+'<b class="num">'+HOT.filter(function(h){return h.co===c}).length+'</b></span>'}).join("")+'<span>도시<b class="num">'+uniq(HOT.map(function(h){return h.co+h.city})).length+'</b></span>';
+}
+function renderFilters(){
+  $("#f-co").innerHTML=chip("co","all","전체",HOT.length,F.co==="all")+COS.map(function(c){return chip("co",c,c,HOT.filter(function(h){return h.co===c}).length,F.co===c)}).join("");
+  var base=HOT.filter(function(h){return F.co==="all"||h.co===F.co});
+  var cities=uniq(base.map(function(h){return h.city})).map(function(c){return [c,base.filter(function(h){return h.city===c}).length]}).sort(function(a,b){return b[1]-a[1]});
+  $("#f-city").innerHTML=chip("city","all","전체",null,F.city==="all")+cities.map(function(c){return chip("city",c[0],c[0],c[1],F.city===c[0])}).join("");
+  $("#f-tier").innerHTML=chip("tier","all","전체",null,F.tier==="all")+["고급","중급","실속"].map(function(t){return chip("tier",t,t,null,F.tier===t)}).join("");
+}
+function meta(h){return '<span>'+esc(h.brand)+' · '+esc(h.city)+', '+esc(h.co)+'</span><span class="pill '+TC[h.tier]+'">'+h.tier+'</span>'+(h.mice?'<span class="pill mice">연회장</span>':'')+(h.soon?'<span class="pill soon">개관 예정</span>':'')}
+function renderRows(){
+  var l=fl(); $("#r-n").textContent=l.length;
+  var parts=[];if(F.co!=="all")parts.push(F.co);if(F.city!=="all")parts.push(F.city);if(F.tier!=="all")parts.push(F.tier);if(F.mice)parts.push("연회장");if(F.q)parts.push('"'+F.q+'"');
+  $("#r-sum").textContent=parts.length?"· "+parts.join(" · "):""; $("#r-reset").hidden=!parts.length;
+  $("#r-rows").innerHTML=l.length?l.slice(0,SHOWN).map(function(h){var on=PICK.indexOf(h.id)>-1;
+    return '<div class="hrow"><div style="min-width:0"><div class="hname">'+esc(h.name)+'</div><div class="hmeta">'+meta(h)+'</div></div><div class="hact"><button type="button" class="loc" data-loc="'+h.id+'">위치</button><button type="button" class="add" data-pick="'+h.id+'" aria-pressed="'+on+'">'+(on?'✓ 담음':'견적에 담기')+'</button></div></div>'}).join(""):'<div class="empty">조건에 맞는 호텔이 없습니다. 조건을 하나 지워 보세요.</div>';
+  $("#r-more").hidden=l.length<=SHOWN; $("#r-morebtn").textContent="더 보기 ("+Math.max(0,l.length-SHOWN)+"곳 남음)";
+  renderMap(l);
+}
+var map=null, layer=null, MK={};
+function tierColor(t){return getComputedStyle(document.documentElement).getPropertyValue("--"+TC[t]).trim()||"#1D4E89"}
+function popHTML(h){var on=PICK.indexOf(h.id)>-1;return '<div class="pop"><b>'+esc(h.name)+'</b><span class="m">'+esc(h.brand)+' · '+esc(h.city)+', '+esc(h.co)+' · '+h.tier+(h.mice?' · 연회장':'')+'</span>'+(h.approx?'<br><span class="m">위치 대략(구역·도시 기준)</span>':'')+(h.soon?'<br><span class="m">개관 예정 — 담당자에게 확인</span>':'')+'<br><button type="button" data-pick="'+h.id+'" class="'+(on?"on":"")+'">'+(on?"✓ 견적에 담음":"견적에 담기")+'</button></div>'}
+function initMap(){
+  if(!window.L){$("#map").innerHTML='<div class="empty">지도를 불러오지 못했습니다. 목록에서 호텔을 확인해 주세요.</div>';return}
+  map=L.map("map",{scrollWheelZoom:false,worldCopyJump:true}).setView([8,110],4);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on("popupopen",function(){});
+}
+function renderMap(l){
+  if(!map)return; layer.clearLayers(); MK={};
+  l.forEach(function(h){var m=L.circleMarker([h.lat,h.lng],{radius:h.approx?6:7,color:"#fff",weight:2,fillColor:tierColor(h.tier),fillOpacity:h.approx?.6:.95,dashArray:h.approx?"2 3":null});
+    m.bindPopup(function(){return popHTML(h)}); m.bindTooltip(h.name,{direction:"top",offset:[0,-6]}); m.addTo(layer); MK[h.id]=m});
+  var cap=F.city!=="all"?F.city:F.co!=="all"?F.co:"홍콩·베트남·인도네시아"; $("#map-cap").textContent=cap+" 호텔 위치 "+l.length+"곳";
+  if(l.length){var b=L.latLngBounds(l.map(function(h){return [h.lat,h.lng]}));map.fitBounds(b,{padding:[30,30],maxZoom:14})}
+}
+function renderTray(){
+  $("#tray").hidden=!PICK.length; $("#tray-n").textContent=PICK.length+"곳";
+  $("#tray-list").innerHTML=PICK.map(function(id){var h=byId(id);return '<span>'+esc(h.name)+' <button type="button" aria-label="'+esc(h.name)+' 빼기" data-unpick="'+id+'">×</button></span>'}).join("");
+  fillSegHotels();
+}
+function togglePick(id){var i=PICK.indexOf(id);if(i>-1)PICK.splice(i,1);else{PICK.push(id);autoSegCity(byId(id))}renderRows();renderTray()}
+document.addEventListener("click",function(e){
+  var c=e.target.closest(".fpanel .chip");
+  if(c){var k=c.dataset.k,v=c.dataset.val;F[k]=v;if(k==="co")F.city="all";SHOWN=12;renderFilters();renderRows();return}
+  var p=e.target.closest("[data-pick]"); if(p){togglePick(p.dataset.pick);if(map)map.closePopup();return}
+  var u=e.target.closest("[data-unpick]"); if(u){togglePick(u.dataset.unpick);return}
+  var lc=e.target.closest("[data-loc]"); if(lc&&map){var m=MK[lc.dataset.loc];if(m){$("#map").scrollIntoView({behavior:"smooth",block:"center"});map.setView(m.getLatLng(),15);m.openPopup()}}
+});
+$("#f-mice").addEventListener("change",function(){F.mice=this.checked;SHOWN=12;renderRows()});
+$("#f-q").addEventListener("input",function(){F.q=this.value.trim();SHOWN=12;renderRows()});
+$("#r-morebtn").addEventListener("click",function(){SHOWN+=12;renderRows()});
+$("#r-reset").addEventListener("click",function(){F={co:"all",city:"all",tier:"all",mice:false,q:""};$("#f-mice").checked=false;$("#f-q").value="";SHOWN=12;renderFilters();renderRows()});
+
+/* ---------- 요청서 ---------- */
+var SEGN=0;
+function nights(a,b){var d=(new Date(b)-new Date(a))/864e5;return d>0?Math.round(d):0}
+function cityOpts(sel){return COS.map(function(c){return '<optgroup label="'+c+'">'+uniq(HOT.filter(function(h){return h.co===c}).map(function(h){return h.city})).map(function(ct){return '<option'+(ct===sel?' selected':'')+'>'+esc(ct)+'</option>'}).join("")+'</optgroup>'}).join("")}
+function addSeg(city,ci,co){
+  var n=++SEGN, d=document.createElement("div"); d.className="seg-card"; d.dataset.seg=n;
+  d.innerHTML='<div class="seg-top"><b>구간 '+n+'</b>'+(n>1?'<button type="button" class="btn btn-q btn-sm" data-delseg>구간 삭제</button>':'')+'</div><div class="grid">'+
+   '<div class="f"><label for="s'+n+'-city">도시<span class="req">*</span></label><select id="s'+n+'-city" data-r="city">'+cityOpts(city)+'</select></div>'+
+   '<div class="f"><label for="s'+n+'-ci">체크인</label><input type="date" id="s'+n+'-ci" data-r="ci" value="'+(ci||"")+'"></div>'+
+   '<div class="f"><label for="s'+n+'-co">체크아웃</label><input type="date" id="s'+n+'-co" data-r="co" value="'+(co||"")+'"></div>'+
+   '<div class="f"><span class="lb">박 수 · 객실</span><span class="auto" data-out="sum"></span></div>'+
+   '<div class="f"><label for="s'+n+'-twn">트윈(TWN)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-twn" data-r="twn" value="10"></div>'+
+   '<div class="f"><label for="s'+n+'-dbl">더블(DBL)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-dbl" data-r="dbl" value="0"></div>'+
+   '<div class="f"><label for="s'+n+'-sgl">싱글(SGL)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-sgl" data-r="sgl" value="1"><span class="hint">인솔자 객실 포함</span></div>'+
+   '<div class="f"><label for="s'+n+'-ht">희망 호텔</label><select id="s'+n+'-ht" data-r="ht"></select><span class="hint" data-out="hh"></span></div>'+
+   '<div class="f w4"><label class="tog"><input type="checkbox" data-r="var" id="s'+n+'-var">날짜마다 객실 수가 달라요</label><div class="nightly" data-out="nightly" hidden></div></div></div>';
+  $("#q-segs").appendChild(d); updSeg(d);
+}
+function segOf(el){return el.closest("[data-seg]")}
+function g(d,r){return $('[data-r="'+r+'"]',d)}
+function updSeg(d){
+  var nn=nights(g(d,"ci").value,g(d,"co").value), tot=(+g(d,"twn").value||0)+(+g(d,"dbl").value||0)+(+g(d,"sgl").value||0);
+  $('[data-out="sum"]',d).textContent=(nn?nn+"박":"날짜를 고르세요")+" · 1박 "+tot+"실"+(nn?" · 총 "+(nn*tot)+"실박":"");
+  var ny=$('[data-out="nightly"]',d); ny.hidden=!g(d,"var").checked;
+  if(g(d,"var").checked&&!ny.dataset.built){var st=new Date(g(d,"ci").value),h="";for(var i=0;i<Math.min(nn,14);i++){var dt=new Date(st.getTime()+i*864e5);var id="s"+d.dataset.seg+"-n"+i;h+='<label for="'+id+'">'+(dt.getMonth()+1)+'/'+dt.getDate()+'<input type="number" min="0" id="'+id+'" data-night="'+i+'" value="'+tot+'"></label>'}ny.innerHTML=h||'<span class="hint">체크인·체크아웃을 먼저 고르세요.</span>';if(h)ny.dataset.built="1"}
+  if(!g(d,"var").checked)delete ny.dataset.built;
+}
+function fillSegHotels(){
+  $$("[data-seg]").forEach(function(d){var city=g(d,"city").value, sel=g(d,"ht"), cur=sel.value;
+    var picked=PICK.map(byId).filter(function(h){return h.city===city});
+    sel.innerHTML='<option value="">추천 요청</option>'+HOT.filter(function(h){return h.city===city}).map(function(h){return '<option'+(h.name===cur?' selected':'')+'>'+esc(h.name)+'</option>'}).join("");
+    if(!cur&&picked[0])sel.value=picked[0].name;
+    $('[data-out="hh"]',d).textContent=picked.length>1?"담은 호텔 "+picked.length+"곳 모두 비교 요청":(picked.length?"담은 호텔에서 자동 입력":"");
+  });
+}
+function autoSegCity(h){var ds=$$("[data-seg]");if(ds.length===1&&PICK.length===1){var s=g(ds[0],"city");if(s.value!==h.city){s.value=h.city;updSeg(ds[0])}}}
+$("#q-segs").addEventListener("input",function(e){var d=segOf(e.target);if(d&&!e.target.dataset.night){updSeg(d);if(e.target.dataset.r==="city")fillSegHotels()}});
+$("#q-segs").addEventListener("change",function(e){var d=segOf(e.target);if(d&&!e.target.dataset.night){updSeg(d);fillSegHotels()}});
+$("#q-segs").addEventListener("click",function(e){var b=e.target.closest("[data-delseg]");if(b){segOf(b).remove()}});
+$("#q-addseg").addEventListener("click",function(){var ds=$$("[data-seg]"),last=ds[ds.length-1];var co=last?g(last,"co").value:"";var nx=co?new Date(new Date(co).getTime()+2*864e5).toISOString().slice(0,10):"";addSeg(last?g(last,"city").value:"발리",co,nx);fillSegHotels()});
+function newCode(){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="",a=new Uint32Array(4);crypto.getRandomValues(a);for(var i=0;i<4;i++)s+=A[a[i]%A.length];return "HG-"+String(new Date().getFullYear()).slice(2)+"-"+s}
+function payload(code){
+  var segs=$$("[data-seg]").map(function(d){var o={city:g(d,"city").value,ci:g(d,"ci").value,co:g(d,"co").value,twn:+g(d,"twn").value||0,dbl:+g(d,"dbl").value||0,sgl:+g(d,"sgl").value||0,hotel:g(d,"ht").value};
+    var picked=PICK.map(byId).filter(function(h){return h.city===o.city}).map(function(h){return h.name});o.compare=picked;
+    if(g(d,"var").checked)o.nightly=$$("[data-night]",d).map(function(x){return +x.value||0});return o});
+  return {v:1,code:code,sent:new Date().toISOString(),agency:$("#q-co").value.trim(),pm:$("#q-name").value.trim(),tel:$("#q-tel").value.trim(),mail:$("#q-mail").value.trim(),
+    segs:segs,meal:$("#q-meal").value,type:$("#q-type").value,micereq:$("#q-mice").value,sure:$("#q-sure").value,due:$("#q-due").value,budget:$("#q-budget").value.trim(),memo:$("#q-memo").value.trim(),hp:$("#q-hp").value};
+}
+$("#q-form").addEventListener("submit",async function(e){
+  e.preventDefault(); var err=$("#q-err"); err.hidden=true;
+  var miss=["q-co","q-name","q-tel","q-mail"].filter(function(id){return !$("#"+id).value.trim()});
+  if(miss.length){err.textContent="여행사명·담당자·휴대폰·이메일을 채워 주세요.";err.hidden=false;$("#"+miss[0]).focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#q-mail").value.trim())){err.textContent="이메일 형식을 확인해 주세요. 최종 견적을 이 주소로 보내 드립니다.";err.hidden=false;$("#q-mail").focus();return}
+  if(!$("#q-agree").checked){err.textContent="개인정보 수집·이용에 동의해 주세요.";err.hidden=false;return}
+  var code=newCode(), data=payload(code), btn=$("#q-send"), sent=false;
+  btn.disabled=true; btn.textContent="보내는 중…";
+  if(RELAY_URL){try{await fetch(RELAY_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});sent=true}catch(x){sent=false}}
+  btn.disabled=false; btn.textContent="견적 요청 보내기";
+  if(RELAY_URL&&!sent){err.textContent="보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 계속 안 되면 02-777-8178로 전화 주세요.";err.hidden=false;return}
+  $("#q-form").hidden=true; var d=$("#q-done"); d.hidden=false;
+  d.innerHTML='<div class="done-box"><h3 style="font-size:20px">'+(sent?"견적 요청을 보냈습니다":"요청서가 만들어졌습니다 (전송 통로 연결 전)")+'</h3><div class="code">'+code+'</div><p>이 요청번호로 진행 상태를 확인할 수 있습니다. 번호를 복사하거나 화면을 캡처해 두세요. 최종 견적은 담당자가 <b>'+esc(data.mail)+'</b>로 보내 드립니다.</p>'+
+   (sent?'':'<p>시험 운영 중이라 아직 자동으로 전달되지 않습니다. 아래 내용을 담당자에게 전달해 주세요.</p><pre>'+esc(JSON.stringify(data))+'</pre>')+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-o btn-sm" type="button" id="cp-code">번호 복사</button><button class="btn btn-q btn-sm" type="button" id="again">새 요청 쓰기</button></div></div>';
+  $("#cp-code").onclick=function(){try{navigator.clipboard.writeText(code).then(function(){toast("복사했습니다.")},function(){toast("번호를 직접 선택해 복사해 주세요.")})}catch(x){toast("번호를 직접 선택해 복사해 주세요.")}};
+  $("#again").onclick=function(){d.hidden=true;$("#q-form").hidden=false;$("#q-form").reset();$("#q-segs").innerHTML="";SEGN=0;addSeg("발리");fillSegHotels()};
+  d.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ---------- 시작 ---------- */
+renderCounts(); renderFilters(); initMap(); renderRows(); renderTray(); addSeg("발리"); fillSegHotels();
+</script>
+</body>
+</html>
