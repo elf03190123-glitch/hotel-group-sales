@@ -151,6 +151,21 @@ section.blk{padding-block:44px}
 .f input,.f select,.f textarea{border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface);width:100%;min-width:0}
 .f textarea{min-height:72px;resize:vertical}
 .hint{font-size:12px;color:var(--muted)}
+.conds{display:grid;gap:12px;margin-top:12px}
+.crow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center}
+.crow.top{align-items:start}.crow.top .cl{padding-top:10px}
+.cl{font-size:13px;font-weight:700}
+.cv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.cv input,.cv textarea{border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface);min-width:0}
+.cv textarea{width:100%;min-height:72px;resize:vertical}
+.w-date{width:190px;max-width:100%}.w-mid{width:260px;max-width:100%}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{position:relative;cursor:pointer}
+.radios input{position:absolute;opacity:0;width:1px;height:1px}
+.radios span{display:inline-block;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13.5px;color:var(--fg)}
+.radios label:hover span{border-color:var(--band)}
+.radios input:checked+span{background:var(--band);border-color:var(--band);color:#fff}
+.radios input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .seg-card{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--bg)}
 .seg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .auto{font-size:13px;color:var(--info);font-weight:700}
@@ -172,7 +187,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 footer b{color:var(--band-fg)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:14px;z-index:2000;max-width:calc(100% - 32px)}
 @media(max-width:960px){.hero .wrap{grid-template-columns:1fr}.finder{grid-template-columns:1fr}.fpanel{position:static;max-height:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:320px}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.f.w2{grid-column:auto}.steps{grid-template-columns:repeat(2,1fr)}.brand span{display:none}.form{padding:16px}.band nav{order:3;width:100%}}
+@media(max-width:560px){.crow{grid-template-columns:1fr;gap:6px}.crow.top .cl{padding-top:0}.grid{grid-template-columns:1fr}.f.w2{grid-column:auto}.steps{grid-template-columns:repeat(2,1fr)}.brand span{display:none}.form{padding:16px}.band nav{order:3;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -241,14 +256,14 @@ footer b{color:var(--band-fg)}
       <button class="btn btn-o btn-sm" type="button" id="q-addseg" style="margin-top:10px">+ 구간 추가</button>
     </div>
     <div class="fsec"><h3>조건</h3>
-      <div class="grid">
-        <div class="f"><label for="q-meal">식사</label><select id="q-meal"><option>조식 포함</option><option>룸 온리</option><option>하프보드</option></select></div>
-        <div class="f"><label for="q-type">여행 성격</label><select id="q-type"><option>그룹 패키지</option><option>인센티브</option><option>MICE</option><option>연수·출장</option></select></div>
-        <div class="f"><label for="q-mice">회의실·연회</label><select id="q-mice"><option>필요 없음</option><option>회의실</option><option>연회</option><option>회의실+연회</option></select></div>
-        <div class="f"><label for="q-sure">확정 가능성</label><select id="q-sure"><option>보통</option><option>높음</option><option>검토 단계</option></select></div>
-        <div class="f"><label for="q-due">견적이 필요한 날</label><input id="q-due" type="date"></div>
-        <div class="f"><label for="q-budget">목표 예산 <span class="hint">1실 1박</span></label><input id="q-budget" placeholder="예: USD 90 내외"></div>
-        <div class="f w2"><label for="q-memo">요청사항</label><textarea id="q-memo" placeholder="공항 픽업 필요, 일부 객실 인접 배정 등"></textarea></div>
+      <div class="conds">
+        <div class="crow"><span class="cl" id="cl-meal">식사</span><div class="radios" role="radiogroup" aria-labelledby="cl-meal" data-opts="meal|조식 포함*|룸 온리|하프보드"></div></div>
+        <div class="crow"><span class="cl" id="cl-type">여행 성격</span><div class="radios" role="radiogroup" aria-labelledby="cl-type" data-opts="type|그룹 패키지*|인센티브|MICE|연수·출장"></div></div>
+        <div class="crow"><span class="cl" id="cl-mice">회의실·연회</span><div class="radios" role="radiogroup" aria-labelledby="cl-mice" data-opts="mice|필요 없음*|회의실|연회|회의실+연회"></div></div>
+        <div class="crow"><span class="cl" id="cl-sure">확정 가능성</span><div class="radios" role="radiogroup" aria-labelledby="cl-sure" data-opts="sure|높음|보통*|검토 단계"></div></div>
+        <div class="crow"><label class="cl" for="q-due">견적이 필요한 날</label><div class="cv"><input id="q-due" type="date" class="w-date"></div></div>
+        <div class="crow"><label class="cl" for="q-budget">목표 예산</label><div class="cv"><input id="q-budget" class="w-mid" placeholder="예: USD 90 내외"><span class="hint">1실 1박 기준</span></div></div>
+        <div class="crow top"><label class="cl" for="q-memo">요청사항</label><div class="cv"><textarea id="q-memo" placeholder="공항 픽업 필요, 일부 객실 인접 배정 등"></textarea></div></div>
       </div>
     </div>
     <input type="text" id="q-hp" name="website" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
@@ -373,6 +388,10 @@ $("#r-reset").addEventListener("click",function(){F={co:"all",city:"all",tier:"a
 
 /* ---------- 요청서 ---------- */
 var SEGN=0;
+/* 조건: 알약 단추(라디오). data-opts="이름|값|값*(기본)|…" */
+$$(".radios[data-opts]").forEach(function(g){var p=g.dataset.opts.split("|"),nm=p.shift();
+  g.innerHTML=p.map(function(o){var on=o.slice(-1)==="*",v=on?o.slice(0,-1):o;return '<label><input type="radio" name="c-'+nm+'" value="'+esc(v)+'"'+(on?' checked':'')+'><span>'+esc(v)+'</span></label>'}).join("")});
+function rv(nm){var x=$('input[name="c-'+nm+'"]:checked');return x?x.value:""}
 function nights(a,b){var d=(new Date(b)-new Date(a))/864e5;return d>0?Math.round(d):0}
 function cityOpts(sel){return COS.map(function(c){return '<optgroup label="'+c+'">'+uniq(HOT.filter(function(h){return h.co===c}).map(function(h){return h.city})).map(function(ct){return '<option'+(ct===sel?' selected':'')+'>'+esc(ct)+'</option>'}).join("")+'</optgroup>'}).join("")}
 function addSeg(city,ci,co){
@@ -417,7 +436,7 @@ function payload(code){
     var picked=PICK.map(byId).filter(function(h){return h.city===o.city}).map(function(h){return h.name});o.compare=picked;
     if(g(d,"var").checked)o.nightly=$$("[data-night]",d).map(function(x){return +x.value||0});return o});
   return {v:1,code:code,sent:new Date().toISOString(),agency:$("#q-co").value.trim(),pm:$("#q-name").value.trim(),tel:$("#q-tel").value.trim(),mail:$("#q-mail").value.trim(),
-    segs:segs,meal:$("#q-meal").value,type:$("#q-type").value,micereq:$("#q-mice").value,sure:$("#q-sure").value,due:$("#q-due").value,budget:$("#q-budget").value.trim(),memo:$("#q-memo").value.trim(),hp:$("#q-hp").value};
+    segs:segs,meal:rv("meal"),type:rv("type"),micereq:rv("mice"),sure:rv("sure"),due:$("#q-due").value,budget:$("#q-budget").value.trim(),memo:$("#q-memo").value.trim(),hp:$("#q-hp").value};
 }
 $("#q-form").addEventListener("submit",async function(e){
   e.preventDefault(); var err=$("#q-err"); err.hidden=true;
