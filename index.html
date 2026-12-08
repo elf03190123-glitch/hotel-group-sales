@@ -405,14 +405,15 @@ function addSeg(city,ci,co){
    '<div class="f"><label for="s'+n+'-twn">트윈(TWN)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-twn" data-r="twn" value="10"></div>'+
    '<div class="f"><label for="s'+n+'-dbl">더블(DBL)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-dbl" data-r="dbl" value="0"></div>'+
    '<div class="f"><label for="s'+n+'-sgl">싱글(SGL)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-sgl" data-r="sgl" value="1"><span class="hint">인솔자 객실 포함</span></div>'+
-   '<div class="f"><label for="s'+n+'-ht">희망 호텔</label><select id="s'+n+'-ht" data-r="ht"></select><span class="hint" data-out="hh"></span></div>'+
+   '<div class="f"><label for="s'+n+'-trp">트리플(3인실)</label><input type="number" min="0" inputmode="numeric" id="s'+n+'-trp" data-r="trp" value="0"><span class="hint">엑스트라 베드 포함 객실</span></div>'+
+   '<div class="f w2"><label for="s'+n+'-ht">희망 호텔</label><select id="s'+n+'-ht" data-r="ht"></select><span class="hint" data-out="hh"></span></div>'+
    '<div class="f w4"><label class="tog"><input type="checkbox" data-r="var" id="s'+n+'-var">날짜마다 객실 수가 달라요</label><div class="nightly" data-out="nightly" hidden></div></div></div>';
   $("#q-segs").appendChild(d); updSeg(d);
 }
 function segOf(el){return el.closest("[data-seg]")}
 function g(d,r){return $('[data-r="'+r+'"]',d)}
 function updSeg(d){
-  var nn=nights(g(d,"ci").value,g(d,"co").value), tot=(+g(d,"twn").value||0)+(+g(d,"dbl").value||0)+(+g(d,"sgl").value||0);
+  var nn=nights(g(d,"ci").value,g(d,"co").value), tot=(+g(d,"twn").value||0)+(+g(d,"dbl").value||0)+(+g(d,"sgl").value||0)+(+g(d,"trp").value||0);
   $('[data-out="sum"]',d).textContent=(nn?nn+"박":"날짜를 고르세요")+" · 1박 "+tot+"실"+(nn?" · 총 "+(nn*tot)+"실박":"");
   var ny=$('[data-out="nightly"]',d); ny.hidden=!g(d,"var").checked;
   if(g(d,"var").checked&&!ny.dataset.built){var st=new Date(g(d,"ci").value),h="";for(var i=0;i<Math.min(nn,14);i++){var dt=new Date(st.getTime()+i*864e5);var id="s"+d.dataset.seg+"-n"+i;h+='<label for="'+id+'">'+(dt.getMonth()+1)+'/'+dt.getDate()+'<input type="number" min="0" id="'+id+'" data-night="'+i+'" value="'+tot+'"></label>'}ny.innerHTML=h||'<span class="hint">체크인·체크아웃을 먼저 고르세요.</span>';if(h)ny.dataset.built="1"}
@@ -433,7 +434,7 @@ $("#q-segs").addEventListener("click",function(e){var b=e.target.closest("[data-
 $("#q-addseg").addEventListener("click",function(){var ds=$$("[data-seg]"),last=ds[ds.length-1];var co=last?g(last,"co").value:"";var nx=co?new Date(new Date(co).getTime()+2*864e5).toISOString().slice(0,10):"";addSeg(last?g(last,"city").value:"발리",co,nx);fillSegHotels()});
 function newCode(){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="",a=new Uint32Array(4);crypto.getRandomValues(a);for(var i=0;i<4;i++)s+=A[a[i]%A.length];return "HG-"+String(new Date().getFullYear()).slice(2)+"-"+s}
 function payload(code){
-  var segs=$$("[data-seg]").map(function(d){var o={city:g(d,"city").value,ci:g(d,"ci").value,co:g(d,"co").value,twn:+g(d,"twn").value||0,dbl:+g(d,"dbl").value||0,sgl:+g(d,"sgl").value||0,hotel:g(d,"ht").value};
+  var segs=$$("[data-seg]").map(function(d){var o={city:g(d,"city").value,ci:g(d,"ci").value,co:g(d,"co").value,twn:+g(d,"twn").value||0,dbl:+g(d,"dbl").value||0,sgl:+g(d,"sgl").value||0,trp:+g(d,"trp").value||0,hotel:g(d,"ht").value};
     var picked=PICK.map(byId).filter(function(h){return h.city===o.city}).map(function(h){return h.name});o.compare=picked;
     if(g(d,"var").checked)o.nightly=$$("[data-night]",d).map(function(x){return +x.value||0});return o});
   return {v:1,code:code,sent:new Date().toISOString(),agency:$("#q-co").value.trim(),pm:$("#q-name").value.trim(),tel:$("#q-tel").value.trim(),mail:$("#q-mail").value.trim(),
