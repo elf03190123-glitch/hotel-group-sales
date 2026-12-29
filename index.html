@@ -122,7 +122,8 @@ section.blk{padding-block:44px}
 .pop .m{color:#5B6B7C;font-size:12.5px}
 .pop button{margin-top:8px;border:0;background:#D9532F;color:#fff;border-radius:7px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:12.5px}
 .pop button.on{background:#17804B}
-.pop a.det{display:inline-block;margin:8px 0 0 8px;color:#1F5FA8;font-size:12.5px;font-weight:700;text-decoration:none}
+.pop .pbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pop .pbt button{margin-top:0}
+.pop a.pdet{display:inline-block;background:#1D4E89;color:#fff;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12.5px;text-decoration:none}
 .pop a.gm{display:inline-block;margin:8px 0 0 8px;color:#1F5FA8;font-size:12.5px;font-weight:700;text-decoration:none}.pop a.gm:hover{text-decoration:underline}
 .rlist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted);flex-wrap:wrap}
@@ -137,9 +138,15 @@ section.blk{padding-block:44px}
 .pill.soon{border:1px dashed var(--muted);background:transparent}
 .add{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .add[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.loc{border:0;background:none;color:var(--info);font-size:13px;font-weight:700;cursor:pointer;padding:6px}
-a.gmap,a.det{color:var(--info);font-size:13px;font-weight:700;padding:6px;text-decoration:none;white-space:nowrap}a.det:hover{text-decoration:underline}
-.hnote{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}a.gmap:hover{text-decoration:underline}
+.loc{border:0;background:none;color:var(--info);font-size:12.5px;font-weight:500;cursor:pointer;padding:0;font-family:inherit}
+.hlinks{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}
+.hlinks a{color:var(--info);text-decoration:none}.hlinks a:hover,.loc:hover{text-decoration:underline}
+.hname a{color:inherit;text-decoration:none}.hname a:hover{color:var(--info);text-decoration:underline}
+.det{display:inline-flex;align-items:center;border:1.5px solid var(--info);background:var(--info);color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.det:hover{filter:brightness(1.12)}
+.nodet{font-size:12px;color:var(--muted);white-space:nowrap;padding:0 4px}
+
+.hnote{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
 .more{display:flex;justify-content:center;padding:12px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 .tray{position:sticky;bottom:0;z-index:999;background:var(--surface);border-top:2px solid var(--accent);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -228,7 +235,7 @@ footer b{color:var(--band-fg)}
 </div></section>
 
 <section class="blk" id="hotels"><div class="wrap">
-  <div class="sec-h"><h2>호텔 찾기</h2><p>나라와 도시를 고르면 지도와 목록이 함께 바뀝니다. 마음에 드는 호텔을 [견적에 담기]로 모으면 요청서에 바로 들어갑니다.</p></div>
+  <div class="sec-h"><h2>호텔 찾기</h2><p>나라와 도시를 고르면 지도와 목록이 함께 바뀝니다. <b>[호텔 정보 보기]를 누르면 객실·회의실·조식·교통 정보를 볼 수 있습니다.</b> 마음에 드는 호텔을 [견적에 담기]로 모으면 요청서에 바로 들어갑니다.</p></div>
   <div class="finder">
     <div class="fpanel">
       <div><div class="fl">나라</div><div class="chips" id="f-co"></div></div>
@@ -360,13 +367,13 @@ function renderRows(){
   var parts=[];if(F.co!=="all")parts.push(F.co);if(F.city!=="all")parts.push(F.city);if(F.tier!=="all")parts.push(F.tier);if(F.mice)parts.push("연회장");if(F.q)parts.push('"'+F.q+'"');
   $("#r-sum").textContent=parts.length?"· "+parts.join(" · "):""; $("#r-reset").hidden=!parts.length;
   $("#r-rows").innerHTML=l.length?l.slice(0,SHOWN).map(function(h){var on=PICK.indexOf(h.id)>-1;
-    return '<div class="hrow"><div style="min-width:0"><div class="hname">'+esc(h.name)+(h.note?'<span class="hnote">— '+esc(h.note)+'</span>':'')+'</div><div class="hmeta">'+meta(h)+'</div></div><div class="hact"><button type="button" class="loc" data-loc="'+h.id+'">위치</button><a class="gmap" href="'+gm(h)+'" target="_blank" rel="noopener" aria-label="'+esc(h.name)+' 구글 지도에서 보기 (새 창)">구글 지도↗</a>'+(h.d?'<a class="det" href="hotels/'+h.id+'/">상세 정보</a>':'')+'<button type="button" class="add" data-pick="'+h.id+'" aria-pressed="'+on+'">'+(on?'✓ 담음':'견적에 담기')+'</button></div></div>'}).join(""):'<div class="empty">조건에 맞는 호텔이 없습니다. 조건을 하나 지워 보세요.</div>';
+    return '<div class="hrow"><div style="min-width:0"><div class="hname">'+(h.d?'<a href="hotels/'+h.id+'/">'+esc(h.name)+'</a>':esc(h.name))+(h.note?'<span class="hnote">— '+esc(h.note)+'</span>':'')+'</div><div class="hmeta">'+meta(h)+'</div><div class="hlinks"><button type="button" class="loc" data-loc="'+h.id+'">지도에서 위치</button><a href="'+gm(h)+'" target="_blank" rel="noopener" aria-label="'+esc(h.name)+' 구글 지도에서 보기 (새 창)">구글 지도↗</a></div></div><div class="hact">'+(h.d?'<a class="det" href="hotels/'+h.id+'/">호텔 정보 보기</a>':'<span class="nodet">정보 준비 중</span>')+'<button type="button" class="add" data-pick="'+h.id+'" aria-pressed="'+on+'">'+(on?'✓ 담음':'견적에 담기')+'</button></div></div>'}).join(""):'<div class="empty">조건에 맞는 호텔이 없습니다. 조건을 하나 지워 보세요.</div>';
   $("#r-more").hidden=l.length<=SHOWN; $("#r-morebtn").textContent="더 보기 ("+Math.max(0,l.length-SHOWN)+"곳 남음)";
   renderMap(l);
 }
 var map=null, layer=null, MK={};
 function tierColor(t){return getComputedStyle(document.documentElement).getPropertyValue("--"+TC[t]).trim()||"#1D4E89"}
-function popHTML(h){var on=PICK.indexOf(h.id)>-1;return '<div class="pop"><b>'+esc(h.name)+'</b><span class="m">'+place(h)+' · '+esc(h.brand)+' · '+h.tier+(h.mice?' · 연회장':'')+'</span>'+(h.approx?'<br><span class="m">위치 대략(구역·도시 기준)</span>':'')+(h.soon?'<br><span class="m">개관 예정 — 담당자에게 확인</span>':'')+'<br><button type="button" data-pick="'+h.id+'" class="'+(on?"on":"")+'">'+(on?"✓ 견적에 담음":"견적에 담기")+'</button><a class="gm" href="'+gm(h)+'" target="_blank" rel="noopener">구글 지도에서 보기↗</a>'+(h.d?'<a class="det" href="hotels/'+h.id+'/">상세 정보</a>':'')+'</div>'}
+function popHTML(h){var on=PICK.indexOf(h.id)>-1;return '<div class="pop"><b>'+esc(h.name)+'</b><span class="m">'+place(h)+' · '+esc(h.brand)+' · '+h.tier+(h.mice?' · 연회장':'')+'</span>'+(h.approx?'<br><span class="m">위치 대략(구역·도시 기준)</span>':'')+(h.soon?'<br><span class="m">개관 예정 — 담당자에게 확인</span>':'')+'<div class="pbt">'+(h.d?'<a class="pdet" href="hotels/'+h.id+'/">호텔 정보 보기</a>':'')+'<button type="button" data-pick="'+h.id+'" class="'+(on?"on":"")+'">'+(on?"✓ 견적에 담음":"견적에 담기")+'</button></div><a class="gm" href="'+gm(h)+'" target="_blank" rel="noopener" style="margin-left:0">구글 지도에서 보기↗</a></div>'}
 function initMap(){
   if(!window.L){$("#map").innerHTML='<div class="empty">지도를 불러오지 못했습니다. 목록에서 호텔을 확인해 주세요.</div>';return}
   map=L.map("map",{scrollWheelZoom:false,worldCopyJump:true}).setView([8,110],4);
@@ -377,7 +384,7 @@ function initMap(){
 function renderMap(l){
   if(!map)return; layer.clearLayers(); MK={};
   l.forEach(function(h){var m=L.circleMarker([h.lat,h.lng],{radius:h.approx?6:7,color:"#fff",weight:2,fillColor:tierColor(h.tier),fillOpacity:h.approx?.6:.95,dashArray:h.approx?"2 3":null});
-    m.bindPopup(function(){return popHTML(h)}); m.bindTooltip(h.name,{direction:"top",offset:[0,-6]}); m.addTo(layer); MK[h.id]=m});
+    m.bindPopup(function(){return popHTML(h)},{minWidth:250}); m.bindTooltip(h.name,{direction:"top",offset:[0,-6]}); m.addTo(layer); MK[h.id]=m});
   var cap=F.city!=="all"?F.city:F.co!=="all"?F.co:"홍콩·베트남·인도네시아"; $("#map-cap").textContent=cap+" 호텔 위치 "+l.length+"곳";
   if(l.length){var b=L.latLngBounds(l.map(function(h){return [h.lat,h.lng]}));map.fitBounds(b,{padding:[30,30],maxZoom:14})}
 }
@@ -483,7 +490,7 @@ try{var sv=parseInt(localStorage.getItem("hgs-fs"),10);if(sv>=0&&sv<5)fz=sv}catc
 function drawFs(){var el=document.getElementById("fs");document.documentElement.style.setProperty("--fz",FZ[fz]);
   el.innerHTML=FZ.map(function(z,i){return '<button type="button" data-fz="'+i+'" style="font-size:'+FG[i]+'px" aria-pressed="'+(i===fz)+'" title="글자 '+FN[i]+'" aria-label="글자 '+FN[i]+'">가</button>'}).join("");
   $$("button",el).forEach(function(b){b.onclick=function(){fz=+b.getAttribute("data-fz");try{localStorage.setItem("hgs-fs",fz)}catch(e){}drawFs();if(map)map.invalidateSize()}})}
-drawFs();
+drawFs(); if(map&&fz!==1){map.invalidateSize();renderRows()}  /* 기억된 글자 크기로 열면 지도 크기를 다시 잼 */
 </script>
 </body>
 </html>
